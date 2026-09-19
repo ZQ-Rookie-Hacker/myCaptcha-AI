@@ -1,0 +1,7 @@
+# VPCR 视觉暂留验证码识别服务依赖(CPU 推理)
+# torch 由 Dockerfile 从 PyTorch CPU 源安装(镜像小、无 CUDA 冗余),
+# 这里保留版本约束,防止后续 pip 将其替换回 CUDA 版。
+torch>=2.6.0,<2.7
+flask>=3.0,<4.0
+numpy>=1.26,<3.0
+Pillow>=10.0,<13.0

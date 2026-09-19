@@ -39,6 +39,10 @@
 这三层加在一起，最大的好处是省掉了传统方法里最麻烦的一步——字符切割。对于有粘连、扭曲或长度不固定的验证码，手动切字符本身就不现实。CRNN+CTC 走端到端路线，输入图片直接出字符串，在实际·场景的验证效果理论上应是稳定的，也符合我们这个项目对扩展性和维护性的要求。
 
 
+4. **VPCR** ：使用 3D卷积池化+CRNN+CTC 实现对视觉停留验证码的识别
+
+视觉停留验证码实际上就是多帧图形验证码，使用3D卷积池化将 “多帧”压缩成“单帧”，随后丢进CRNN+CTC的神经网络识别
+
 
 ---
 
@@ -99,7 +103,7 @@ python app.py  # 启动服务api
 
 可以识别以下类似的图形验证码（当然模糊度太高的准确率不高）：
 
-<table>
+<table align="center">
   <tr>
     <td><img src="images/Digital-Letters-OCR/example_tier1.png" width="200"></td>
     <td><img src="images/Digital-Letters-OCR/example_tier2.png" width="200"></td>
@@ -179,3 +183,38 @@ curl -X POST -F "image=@getCaptcha.jpg" http://localhost:10800/recognize
 
 ---
 
+
+## VPCR
+
+模型：src/VPCR/
+
+可以识别以下类似的视觉停留验证码：
+
+<table align="center">
+   <tr>
+    <td><img src="images/VPCR/fixed_0d6ZA_09381.gif" width="200"></td>
+    <td><img src="images/VPCR/moving_V53im7_04737.gif" width="200"></td>
+  </tr>
+</table>
+
+常规评估：
+
+<div align="center">
+  <img src="images/VPCR/normall_evaluate.png">
+</div>
+
+为什么会有这么高的准确率？
+1. 首先视觉停留验证码没有在生产环境大规模运行，很难获取到真实的数据集
+2. 数据集的生产参考的是 https://github.com/TianmuTNT/zzyCaptcha - 一个关于视觉停留验证码的生成工具项目。 按照这个项目的干扰设置，生成“固定字符”动图和“移动字符”动图各15万
+
+这么高的准确率，网络的泛化能力怎么样? 答案是不知道怎么样（原因就是上面提到的）。 
+
+部署后的服务api接口：**10801/recognize** ，返回结果为txt格式
+
+```bash
+curl -X POST -F "image=@getCaptcha.jpg" http://localhost:10801/recognize 
+```
+
+<div align="center">
+  <img src="images/VPCR/api_test.png">
+</div>

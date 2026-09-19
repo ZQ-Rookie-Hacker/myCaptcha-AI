@@ -1,0 +1,14 @@
+services:
+  vpcr:
+    build: .
+    image: vpcr-recognize:latest
+    container_name: vpcr-recognize
+    ports:
+      - "10801:10801"
+    environment:
+      # 容器内权重路径(由下方卷挂载提供)
+      - MODEL_PATH=/weights/VPCR.pth
+    volumes:
+      # 权重不打进镜像:把训练好的 VPCR.pth 放到本目录,运行时只读挂载
+      - ./VPCR.pth:/weights/VPCR.pth:ro
+    restart: no
